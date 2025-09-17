@@ -16,6 +16,8 @@ import (
 )
 
 func TestClient_GetItem(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name           string
 		itemID         int64
@@ -120,7 +122,7 @@ func TestClient_GetItem(t *testing.T) {
 			name:          "null response (item not found)",
 			itemID:        999999999,
 			mockResponse:  `null`,
-			expectedError: "invalid item type ''",
+			expectedError: "invalid item type: ",
 		},
 		{
 			name:          "empty response",
@@ -140,7 +142,7 @@ func TestClient_GetItem(t *testing.T) {
 			itemID:         123,
 			mockResponse:   `{"id":123,"type":"unknown","title":"Test"}`,
 			mockStatusCode: 200,
-			expectedError:  "invalid item type 'unknown'",
+			expectedError:  "invalid item type: unknown",
 		},
 		{
 			name:         "context timeout",
@@ -169,6 +171,8 @@ func TestClient_GetItem(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				if tt.mockDelay > 0 {
 					time.Sleep(tt.mockDelay)
@@ -182,7 +186,7 @@ func TestClient_GetItem(t *testing.T) {
 				if tt.mockStatusCode != 0 {
 					w.WriteHeader(tt.mockStatusCode)
 				}
-				w.Write([]byte(tt.mockResponse))
+				_, _ = w.Write([]byte(tt.mockResponse))
 			}))
 			defer server.Close()
 
@@ -196,7 +200,7 @@ func TestClient_GetItem(t *testing.T) {
 			item, err := client.GetItem(ctx, tt.itemID)
 
 			if tt.expectedError != "" {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Contains(t, err.Error(), tt.expectedError)
 				assert.Nil(t, item)
 			} else {
@@ -208,6 +212,8 @@ func TestClient_GetItem(t *testing.T) {
 }
 
 func TestClient_GetUser(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name           string
 		userID         string
@@ -258,6 +264,8 @@ func TestClient_GetUser(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				expectedPath := "/user/" + tt.userID + ".json"
 				assert.Equal(t, expectedPath, r.URL.Path)
@@ -265,7 +273,7 @@ func TestClient_GetUser(t *testing.T) {
 				if tt.mockStatusCode != 0 {
 					w.WriteHeader(tt.mockStatusCode)
 				}
-				w.Write([]byte(tt.mockResponse))
+				_, _ = w.Write([]byte(tt.mockResponse))
 			}))
 			defer server.Close()
 
@@ -279,7 +287,7 @@ func TestClient_GetUser(t *testing.T) {
 			user, err := client.GetUser(ctx, tt.userID)
 
 			if tt.expectedError != "" {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Contains(t, err.Error(), tt.expectedError)
 				assert.Equal(t, hnclient.User{}, user)
 			} else {
@@ -291,6 +299,8 @@ func TestClient_GetUser(t *testing.T) {
 }
 
 func TestClient_GetMaxItem(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name           string
 		mockResponse   string
@@ -333,13 +343,15 @@ func TestClient_GetMaxItem(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				assert.Equal(t, "/maxitem.json", r.URL.Path)
 
 				if tt.mockStatusCode != 0 {
 					w.WriteHeader(tt.mockStatusCode)
 				}
-				w.Write([]byte(tt.mockResponse))
+				_, _ = w.Write([]byte(tt.mockResponse))
 			}))
 			defer server.Close()
 
@@ -353,7 +365,7 @@ func TestClient_GetMaxItem(t *testing.T) {
 			maxID, err := client.GetMaxItem(ctx)
 
 			if tt.expectedError != "" {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Contains(t, err.Error(), tt.expectedError)
 				assert.Equal(t, int64(0), maxID)
 			} else {
@@ -365,6 +377,8 @@ func TestClient_GetMaxItem(t *testing.T) {
 }
 
 func TestClient_GetTopStories(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name            string
 		mockResponse    string
@@ -407,13 +421,15 @@ func TestClient_GetTopStories(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				assert.Equal(t, "/topstories.json", r.URL.Path)
 
 				if tt.mockStatusCode != 0 {
 					w.WriteHeader(tt.mockStatusCode)
 				}
-				w.Write([]byte(tt.mockResponse))
+				_, _ = w.Write([]byte(tt.mockResponse))
 			}))
 			defer server.Close()
 
@@ -427,7 +443,7 @@ func TestClient_GetTopStories(t *testing.T) {
 			stories, err := client.GetTopStories(ctx)
 
 			if tt.expectedError != "" {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Contains(t, err.Error(), tt.expectedError)
 				assert.Nil(t, stories)
 			} else {
@@ -439,6 +455,8 @@ func TestClient_GetTopStories(t *testing.T) {
 }
 
 func TestClient_GetAskStories(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name            string
 		mockResponse    string
@@ -470,13 +488,15 @@ func TestClient_GetAskStories(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				assert.Equal(t, "/askstories.json", r.URL.Path)
 
 				if tt.mockStatusCode != 0 {
 					w.WriteHeader(tt.mockStatusCode)
 				}
-				w.Write([]byte(tt.mockResponse))
+				_, _ = w.Write([]byte(tt.mockResponse))
 			}))
 			defer server.Close()
 
@@ -484,7 +504,7 @@ func TestClient_GetAskStories(t *testing.T) {
 			stories, err := client.GetAskStories(context.Background())
 
 			if tt.expectedError != "" {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Contains(t, err.Error(), tt.expectedError)
 				assert.Nil(t, stories)
 			} else {
@@ -496,6 +516,8 @@ func TestClient_GetAskStories(t *testing.T) {
 }
 
 func TestClient_GetShowStories(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name            string
 		mockResponse    string
@@ -522,13 +544,15 @@ func TestClient_GetShowStories(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				assert.Equal(t, "/showstories.json", r.URL.Path)
 
 				if tt.mockStatusCode != 0 {
 					w.WriteHeader(tt.mockStatusCode)
 				}
-				w.Write([]byte(tt.mockResponse))
+				_, _ = w.Write([]byte(tt.mockResponse))
 			}))
 			defer server.Close()
 
@@ -536,7 +560,7 @@ func TestClient_GetShowStories(t *testing.T) {
 			stories, err := client.GetShowStories(context.Background())
 
 			if tt.expectedError != "" {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Contains(t, err.Error(), tt.expectedError)
 				assert.Nil(t, stories)
 			} else {
@@ -548,6 +572,8 @@ func TestClient_GetShowStories(t *testing.T) {
 }
 
 func TestClient_GetJobStories(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name            string
 		mockResponse    string
@@ -574,13 +600,15 @@ func TestClient_GetJobStories(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				assert.Equal(t, "/jobstories.json", r.URL.Path)
 
 				if tt.mockStatusCode != 0 {
 					w.WriteHeader(tt.mockStatusCode)
 				}
-				w.Write([]byte(tt.mockResponse))
+				_, _ = w.Write([]byte(tt.mockResponse))
 			}))
 			defer server.Close()
 
@@ -588,7 +616,7 @@ func TestClient_GetJobStories(t *testing.T) {
 			stories, err := client.GetJobStories(context.Background())
 
 			if tt.expectedError != "" {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Contains(t, err.Error(), tt.expectedError)
 				assert.Nil(t, stories)
 			} else {
@@ -600,6 +628,8 @@ func TestClient_GetJobStories(t *testing.T) {
 }
 
 func TestClient_GetUpdates(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name            string
 		mockResponse    string
@@ -648,13 +678,15 @@ func TestClient_GetUpdates(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				assert.Equal(t, "/updates.json", r.URL.Path)
 
 				if tt.mockStatusCode != 0 {
 					w.WriteHeader(tt.mockStatusCode)
 				}
-				w.Write([]byte(tt.mockResponse))
+				_, _ = w.Write([]byte(tt.mockResponse))
 			}))
 			defer server.Close()
 
@@ -668,7 +700,7 @@ func TestClient_GetUpdates(t *testing.T) {
 			updates, err := client.GetUpdates(ctx)
 
 			if tt.expectedError != "" {
-				assert.Error(t, err)
+				require.Error(t, err)
 				assert.Contains(t, err.Error(), tt.expectedError)
 				assert.Equal(t, hnclient.Updates{}, updates)
 			} else {
