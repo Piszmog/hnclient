@@ -20,6 +20,7 @@ const (
 // Client is the Hacker News API Client.
 type Client struct {
 	*http.Client
+
 	baseURL string
 }
 
@@ -49,7 +50,7 @@ func (c *Client) GetItem(ctx context.Context, id int64) (Item, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	return UnmarshalItem(resp.Body)
 }
@@ -73,7 +74,7 @@ func (c *Client) GetUser(ctx context.Context, id string) (User, error) {
 	if err != nil {
 		return User{}, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	var user User
 	err = json.NewDecoder(resp.Body).Decode(&user)
@@ -96,7 +97,7 @@ func (c *Client) GetMaxItem(ctx context.Context) (int64, error) {
 	if err != nil {
 		return 0, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
@@ -142,7 +143,7 @@ func (c *Client) getStories(ctx context.Context, path string) ([]int64, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	var data []int64
 	err = json.NewDecoder(resp.Body).Decode(&data)
@@ -165,7 +166,7 @@ func (c *Client) GetUpdates(ctx context.Context) (Updates, error) {
 	if err != nil {
 		return Updates{}, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	var updates Updates
 	err = json.NewDecoder(resp.Body).Decode(&updates)
