@@ -2,16 +2,21 @@ package hnclient
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"time"
 )
+
+// ErrInvalidItemType is returned when an unknown item type is encountered.
+var ErrInvalidItemType = errors.New("invalid item type")
 
 // Story represents a news story or link submission on Hacker News.
 // Stories are the main content type that appears on the front page.
 // Example API response: https://hacker-news.firebaseio.com/v0/item/8863.json
 type Story struct {
 	BaseItem
+
 	Descendants int64   `json:"descendants"`
 	Kids        []int64 `json:"kids"`
 	Score       int32   `json:"score"`
@@ -25,6 +30,7 @@ type Story struct {
 // Example API response: https://hacker-news.firebaseio.com/v0/item/2921983.json
 type Comment struct {
 	BaseItem
+
 	Kids   []int64 `json:"kids"`
 	Parent int64   `json:"parent"`
 	Text   string  `json:"text"`
@@ -35,6 +41,7 @@ type Comment struct {
 // Example API response: https://hacker-news.firebaseio.com/v0/item/192327.json
 type Job struct {
 	BaseItem
+
 	Score int32  `json:"score"`
 	Text  string `json:"text"`
 	Title string `json:"title"`
@@ -47,6 +54,7 @@ type Job struct {
 // Example API response: https://hacker-news.firebaseio.com/v0/item/126809.json
 type Poll struct {
 	BaseItem
+
 	Descendants int64   `json:"descendants"`
 	Kids        []int64 `json:"kids"`
 	Parts       []int64 `json:"parts"`
@@ -61,6 +69,7 @@ type Poll struct {
 // Example API response: https://hacker-news.firebaseio.com/v0/item/160705.json
 type PollOption struct {
 	BaseItem
+
 	Poll  int64  `json:"poll"`
 	Score int32  `json:"score"`
 	Text  string `json:"text"`
@@ -165,7 +174,7 @@ func UnmarshalItem(body io.Reader) (Item, error) {
 		}
 		return obj, nil
 	default:
-		return nil, fmt.Errorf("invalid item type '%s'", typeCheck.Type)
+		return nil, fmt.Errorf("%w: %s", ErrInvalidItemType, typeCheck.Type)
 	}
 }
 
@@ -187,23 +196,23 @@ type User struct {
 type UnixTime time.Time
 
 // UnmarshalJSON converts a Unix timestamp from JSON into a UnixTime value.
-func (ut *UnixTime) UnmarshalJSON(data []byte) error {
+func (t *UnixTime) UnmarshalJSON(data []byte) error {
 	var timestamp int64
 	if err := json.Unmarshal(data, &timestamp); err != nil {
 		return err
 	}
-	*ut = UnixTime(time.Unix(timestamp, 0))
+	*t = UnixTime(time.Unix(timestamp, 0))
 	return nil
 }
 
 // MarshalJSON converts a UnixTime value to a Unix timestamp in JSON.
-func (ut UnixTime) MarshalJSON() ([]byte, error) {
-	return json.Marshal(time.Time(ut).Unix())
+func (t *UnixTime) MarshalJSON() ([]byte, error) {
+	return json.Marshal(time.Time(*t).Unix())
 }
 
 // Time converts the UnixTime to a standard Go time.Time value.
-func (ut UnixTime) Time() time.Time {
-	return time.Time(ut)
+func (t *UnixTime) Time() time.Time {
+	return time.Time(*t)
 }
 
 // Updates represents the live data structure returned by the /v0/updates endpoint.
